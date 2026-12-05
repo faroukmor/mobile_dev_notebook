@@ -118,57 +118,124 @@ class _EditorPageState extends State<EditorPage> {
         actions: [
           if (widget.note != null)
             IconButton(
-            icon: Icon(favorite ? Icons.star : Icons.star_border),
+            icon: favorite ? Icon(Icons.star ,color: Colors.amberAccent) : Icon(Icons.star_border),
             onPressed: () {
               setState(() {
                 favorite = !favorite;
               });
             },
           ),
-            IconButton(icon: const Icon(Icons.delete), onPressed: deleteNote),
+            IconButton(icon: const Icon(Icons.delete,
+            color:Colors.red), onPressed: deleteNote),
         ],
         
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            TextField(
-              controller: titleController,
-              decoration: const InputDecoration(labelText: 'Titre', border: OutlineInputBorder()),
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<int?>(
-            value: categoryId,
-            decoration: const InputDecoration(labelText: 'Catégorie', border: OutlineInputBorder()),
-            items: [
-              const DropdownMenuItem<int?>(value: null, child: Text('Aucune')),
-              for (final c in categories)
-                DropdownMenuItem<int?>(value: c.id, child: Text(c.name)),
-            ],
-            onChanged: (value) {
-              setState(() {
-                categoryId = value;
-              });
-            },
-          ),
-const SizedBox(height: 12),
-            TextField(
-              controller: contentController,
-              maxLines: 8,
-              decoration: const InputDecoration(labelText: 'Contenu', border: OutlineInputBorder()),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-            onPressed: loadingQuote ? null : addQuote,
-            icon: const Icon(Icons.lightbulb_outline),
-            label: Text(loadingQuote ? 'Chargement...' : 'Ajouter une citation'),
-          ),
-          const SizedBox(height: 8),
-            ElevatedButton(onPressed: save, child: const Text('Enregistrer')),
-          ],
+  padding: const EdgeInsets.all(16),
+  child: Column(
+    children: [
+      // Title
+      TextField(
+        controller: titleController,
+        decoration: const InputDecoration(
+          labelText: 'Titre',
+          border: OutlineInputBorder(),
         ),
       ),
+
+      const SizedBox(height: 16),
+
+      // Category
+      DropdownButtonFormField<int?>(
+        value: categoryId,
+        decoration: const InputDecoration(
+          labelText: 'Catégorie',
+          border: OutlineInputBorder(),
+        ),
+        items: categories.map((category) {
+          return DropdownMenuItem<int?>(
+            value: category.id,
+            child: Text(category.name),
+          );
+        }).toList(),
+        onChanged: (value) {
+          setState(() {
+            categoryId = value;
+          });
+        },
+      ),
+
+      const SizedBox(height: 16),
+
+      // Content takes all remaining space
+      Expanded(
+        child: TextField(
+          controller: contentController,
+          expands: true,
+          maxLines: null,
+          minLines: null,
+          textAlignVertical: TextAlignVertical.top,
+          decoration: const InputDecoration(
+            labelText: 'Contenu',
+            alignLabelWithHint: true,
+            border: OutlineInputBorder(),
+          ),
+        ),
+      ),
+
+      const SizedBox(height: 16),
+
+      // Bottom buttons
+      Row(
+        children: [
+          Expanded(
+            flex: 2,
+            child: OutlinedButton.icon(
+              onPressed: loadingQuote ? null : addQuote,
+              icon: loadingQuote
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Icon(Icons.format_quote),
+              label: const Text('Citation'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 55),
+              ),
+            ),
+          ),
+
+          const SizedBox(width: 12),
+
+          Expanded(
+            flex: 3,
+            child: ElevatedButton(
+              onPressed: save,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color.fromARGB(255, 83, 34, 168),
+                foregroundColor: Colors.white,
+                minimumSize: const Size(0, 55),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: const Text(
+                'Enregistrer',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ],
+  ),
+),
     );
   }
 }
