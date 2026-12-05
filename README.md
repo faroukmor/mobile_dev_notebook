@@ -1,46 +1,66 @@
 # smartnote
 
-**smartnote** is a cross-platform note-taking app built with **Flutter**.
-Create, edit, categorize, favorite, search, and delete notes locally in a SQLite database.
+**smartnote** هو تطبيق تدوين ملاحظات متعدد المنصات مبني باستخدام **Flutter**.
+يمكنك إنشاء، تعديل، تصنيف، إضافة للمفضلة، البحث، وحذف الملاحظات محلياً في قاعدة بيانات SQLite.
 
-Interface in **French**. Runs on **Android, iOS, Windows, Linux, macOS, and Web**.
+واجهة التطبيق بلغة **الفرنسية**. يعمل على **أندرويد، iOS، ويندوز، لينكس، macOS، والويب**.
 
 ---
 
-## 📱 App Screenshots
+## 📱 لقطات شاشة للتطبيق
 
-Add your app screenshots below:
+أضف لقطات شاشة للتطبيق أدناه:
 
-| Home Screen | Editor Screen |
+| الشاشة الرئيسية | شاشة التحرير |
 |-------------|---------------|
 | ![Home](screenshots/home.png) | ![Editor](screenshots/editor.png) |
 
-> Replace `screenshots/home.png` and `screenshots/editor.png` with your actual image files.
+> استبدل `screenshots/home.png` و `screenshots/editor.png` بملفات الصور الفعلية الخاصة بك.
 
 ---
 
-## 📦 Dependencies
+## ✨ المميزات
 
-SDK requirements:
+- ✍️ إنشاء ملاحظات جديدة مع عنوان ومحتوى
+- ✏️ تعديل الملاحظات الموجودة وحذفها مع تأكيد
+- ⭐ إضافة الملاحظات للمفضلة وعرضها في تبويب خاص (**Favoris**)
+- 📂 تصنيف الملاحظات حسب فئات (Personnel، Études، Travail، Idées، أو بدون فئة)
+- ➕ إضافة فئات جديدة من خلال واجهة المستخدم
+- 🗑️ حذف الفئات مع بقاء الملاحظات بدون فئة
+- 🔍 بحث مباشر عن طريق العنوان
+- 🏷️ تصفية الملاحظات حسب الفئة باستخدام ChoiceChip
+- 📊 عرض الملاحظات في وضع القائمة أو الشبكة (List/Grid)
+- 💾 حفظ تفضيل العرض محلياً باستخدام `shared_preferences`
+- 🌙 دعم الثيمات: نظامي، فاتح، غامق (مع ذاكرة تخزين محلية)
+- 💬 جلب اقتباس عشوائي من واجهة برمجة تطبيقات خارجية باستخدام `http`
+- 💾 قاعدة بيانات محلية SQLite (`notes.db`) مع `sqflite`
+- 🖥️ دعم متعدد المنصات: أندرويد، iOS، ويندوز، لينكس، macOS، ويب
+- 🎨 تصميم Material Design 3 مع ألوان مخصصة
+
+---
+
+## 📦依赖 (التبعيات)
+
+متطلبات SDK:
 - **Dart SDK**: `>=3.13.5 <4.0.0`
 - **Flutter SDK**: `>=3.44.0`
 
-### Install all libraries with one command (PowerShell)
+### تثبيت جميع المكتبات بأمر واحد (PowerShell)
 
 ```powershell
 flutter pub add sqflite sqflite_common sqflite_common_ffi sqflite_common_ffi_web path shared_preferences http
 ```
 
-Main packages used:
-- `sqflite` — SQLite database
-- `sqflite_common`, `sqflite_common_ffi`, `sqflite_common_ffi_web` — SQLite for desktop/web
-- `path` — file paths
-- `shared_preferences` — save app preferences
-- `http` — HTTP client
+المكتبات الأساسية المستخدمة:
+- `sqflite` — قاعدة بيانات SQLite
+- `sqflite_common`, `sqflite_common_ffi`, `sqflite_common_ffi_web` — SQLite لسطح المكتب والويب
+- `path` — مسارات الملفات
+- `shared_preferences` — حفظ تفضيلات التطبيق محلياً
+- `http` — عميل HTTP لجلب الاقتباسات العشوائية
 
 ---
 
-## 📦 Imports used in the source
+## 📦 الاستImports المستخدمة في الكود المصدري
 
 ```dart
 import 'package:flutter/material.dart';
@@ -52,28 +72,32 @@ import 'package:sqflite_common/sqflite.dart' show databaseFactory;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart'
     show databaseFactoryFfiWeb;
-import 'db.dart';
-import 'db_init.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+
+import 'database/db.dart';
+import 'database/init/db_init.dart';
+import 'theme_settings.dart';
 import 'editor_page.dart';
 import 'note.dart';
 ```
 
 ---
 
-## 🚀 Commands to run
+## 🚀 الأوامر للتشغيل
 
 ```bash
-# 1. Clone the project
+# 1. استنساخ المشروع
 git clone https://github.com/faroukmor/mobile_dev_notebook.git
 cd mobile_dev_notebook
 
-# 2. Install dependencies
+# 2. تثبيت التبعيات
 flutter pub get
 
-# 3. Run the app
+# 3. تشغيل التطبيق
 flutter run
 
-# 4. Run on a specific platform
+# 4. تشغيل على منصة محددة
 flutter run -d android
 flutter run -d ios
 flutter run -d windows
@@ -81,7 +105,7 @@ flutter run -d linux
 flutter run -d macos
 flutter run -d web-server --web-port=8080
 
-# 5. Analyze, test, and format
+# 5. تحليل، اختبار، وتنسيق الكود
 flutter analyze
 flutter test
 flutter format lib/ test/
@@ -89,30 +113,38 @@ flutter format lib/ test/
 
 ---
 
-## 🗄️ Database
+## 🗄️ قاعدة البيانات
 
-The app uses a local SQLite database (`notes.db`) with `sqflite`.
-Initialization is split by platform:
-- `lib/db_init_io.dart` — Windows, Linux, macOS
-- `lib/db_init_web.dart` — Web
-- `lib/db_init.dart` — exports the correct initializer
+يستخدم التطبيق قاعدة بيانات SQLite محلية (`notes.db`) مع مكتبة `sqflite`.
+يتم تهيئة قاعدة البيانات حسب المنصة:
+- `lib/database/init/db_init_io.dart` — ويندوز، لينكس، macOS
+- `lib/database/init/db_init_web.dart` — الويب
+- `lib/database/init/db_init.dart` — يصدر المحسن المناسب حسب المنصة
 
-`main.dart` calls `initDb()` before `runApp()`.
+يقوم `main.dart` باستدعاء `initDb()` قبل `runApp()`، بحيث تكون قاعدة البيانات جاهزة قبل عرض أي شاشة.
 
----
-
-## ▶️ Usage
-
-- Tap **+** to create a note
-- Tap a note to edit it; tap ⭐ to favorite or 🗑️ to delete
-- Search by title at the top
-- Filter by category chips (Toutes, Personnel, Études, Travail, Idées)
-- Switch to **Favoris** tab for favorite notes
-- Tap grid/list icon to change the view
+عند الإطلاق الأول، يتم إنشاء جداول `categories` و `notes` وإضافة الفئات الافتراضية الأربعة:
+1. Personnel (شخصي)
+2. Études (دراسات)
+3. Travail (عمل)
+4. Idées (أفكار)
 
 ---
 
-## 🧪 Testing & analysis
+## ▶️ طريقة الاستخدام
+
+- اضغط على **+** لإنشاء ملاحظة جديدة
+- اضغط على أي ملاحظة لتعديلها؛ اضغط ⭐ لإضافتها للمفضلة أو 🗑️ لحذفها
+- ابحث حسب العنوان في شريط البحث الأعلى
+- صفي حسب الفئات باستخدام الأزرار التفاعلية (Toutes، Personnel، Études، Travail، Idées)
+- انتقل إلى تبويب **Favoris** في الشريط السفلي لعرض المفضلة
+- اضغط على أيقونة الشبكة/القائمة لتغيير طريقة العرض
+-غير الثيم من خلال قائمة الثيمات في الشريط العلوي (system / light / dark)
+- أضف اقتباساً عشوائياً للملاحظة من زر "Citation" في شاشة التحرير
+
+---
+
+## 🧪 الاختبار والتحليل
 
 ```bash
 flutter analyze
@@ -121,4 +153,4 @@ flutter test
 
 ---
 
-Built with ❤️ using [Flutter](https://flutter.dev/).
+بنيت بحب باستخدام [Flutter](https://flutter.dev/).
