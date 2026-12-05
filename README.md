@@ -7,6 +7,18 @@ Interface in **French**. Runs on **Android, iOS, Windows, Linux, macOS, and Web*
 
 ---
 
+## 📱 App Screenshots
+
+Add your app screenshots below:
+
+| Home Screen | Editor Screen |
+|-------------|---------------|
+| ![Home](screenshots/home.png) | ![Editor](screenshots/editor.png) |
+
+> Replace `screenshots/home.png` and `screenshots/editor.png` with your actual image files.
+
+---
+
 ## 📦 Dependencies
 
 SDK requirements:
