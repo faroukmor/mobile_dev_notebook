@@ -102,4 +102,22 @@ class DB {
       whereArgs: [note.id],
     );
   }
+
+    Future<bool> addCategory(String name) async {
+    final db = await database;
+    try {
+      await db.insert('categories', {'name': name});
+      return true;
+    } catch (e) {
+      return false; // الاسم موجود مسبقًا
+    }
+  }
+
+  Future<void> deleteCategory(int id) async {
+    final db = await database;
+    // الملاحظات التي تنتمي لهذه الفئة تصبح بدون فئة
+    await db.update('notes', {'category_id': null},
+        where: 'category_id = ?', whereArgs: [id]);
+    await db.delete('categories', where: 'id = ?', whereArgs: [id]);
+  }
 }

@@ -4,10 +4,12 @@ import 'db_init.dart';
 import 'editor_page.dart';
 import 'note.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'theme_settings.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initDb();
+  await loadTheme();
   runApp(const MyApp());
 }
 
@@ -16,8 +18,25 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(home: Home(),
-    debugShowCheckedModeBanner: false,);
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: themeNotifier,
+      builder: (context, mode, _) {
+        return MaterialApp(
+          theme: ThemeData(
+            colorSchemeSeed: Colors.indigo,
+            brightness: Brightness.light,
+            useMaterial3: true,
+          ),
+          darkTheme: ThemeData(
+            colorSchemeSeed: Colors.indigo,
+            brightness: Brightness.dark,
+            useMaterial3: true,
+          ),
+          themeMode: mode,
+          home: const Home(),
+        );
+      },
+    );
   }
 }
 
@@ -117,6 +136,69 @@ class _HomeState extends State<Home> {
     );
   }
 
+    Future<void> addCategoryDialog() async {
+    final controller = TextEditingController();
+
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Nouvelle catégorie'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(hintText: 'Nom de la catégorie'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Annuler'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: const Text('Ajouter'),
+          ),
+        ],
+      ),
+    );
+
+    if (name == null || name.isEmpty) return;
+
+    final ok = await DB.instance.addCategory(name);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Cette catégorie existe déjà')),
+      );
+    }
+    loadCategories();
+  }
+
+  Future<void> deleteCategoryDialog(Category c) async {
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Supprimer "${c.name}" ?'),
+        content: const Text('Les notes de cette catégorie resteront, sans catégorie.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Supprimer'),
+          ),
+        ],
+      ),
+    );
+
+    if (sure == true) {
+      await DB.instance.deleteCategory(c.id);
+      if (selectedCategoryId == c.id) selectedCategoryId = null;
+      await loadCategories();
+      loadNotes();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -126,6 +208,16 @@ class _HomeState extends State<Home> {
         icon: Icon(isGrid ? Icons.view_list : Icons.grid_view),
         onPressed: toggleGrid,
       ),
+      PopupMenuButton<ThemeMode>(
+  icon: const Icon(Icons.brightness_6),
+  tooltip: 'Thème',
+  onSelected: setTheme,
+  itemBuilder: (context) => const [
+    PopupMenuItem(value: ThemeMode.system, child: Text('system')),
+    PopupMenuItem(value: ThemeMode.light, child: Text('light')),
+    PopupMenuItem(value: ThemeMode.dark, child: Text('dark')),
+  ],
+),
     ],),
       
       body: Column(
@@ -160,18 +252,29 @@ class _HomeState extends State<Home> {
                     },
                   ),
                 ),
-                for (final c in categories)
+                  for (final c in categories)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: ChoiceChip(
-                      label: Text(c.name),
-                      selected: selectedCategoryId == c.id,
-                      onSelected: (_) {
-                        selectedCategoryId = c.id;
-                        loadNotes();
-                      },
+                    child: GestureDetector(
+                      onLongPress: () => deleteCategoryDialog(c),
+                      child: ChoiceChip(
+                        label: Text(c.name),
+                        selected: selectedCategoryId == c.id,
+                        onSelected: (_) {
+                          selectedCategoryId = c.id;
+                          loadNotes();
+                        },
+                      ),
                     ),
                   ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: ActionChip(
+                    avatar: const Icon(Icons.add, size: 18),
+                    label: const Text('Nouvelle'),
+                    onPressed: addCategoryDialog,
+                  ),
+                ),
               ],
             ),
           ),
