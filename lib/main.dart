@@ -22,6 +22,7 @@ class MyApp extends StatelessWidget {
       valueListenable: themeNotifier,
       builder: (context, mode, _) {
         return MaterialApp(
+          debugShowCheckedModeBanner: false,
           theme: ThemeData(
             colorSchemeSeed: Colors.indigo,
             brightness: Brightness.light,
@@ -100,7 +101,7 @@ class _HomeState extends State<Home> {
     for (final c in categories) {
       if (c.id == id) return c.name;
     }
-    return 'Sans catégorie';
+    return 'Aucune';
   }
 
   Future<void> openEditor([Note? note]) async {
@@ -118,15 +119,44 @@ class _HomeState extends State<Home> {
   Widget buildNoteCard(Note note) {
     return Card(
       child: ListTile(
-        title: Text(note.title),
-        subtitle: Text(
-          '${categoryName(note.categoryId)} · ${note.content}',
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
+        title: Text(note.title,
+        style: TextStyle(color: Theme.of(context).colorScheme.onPrimaryContainer,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold),
         ),
+        
+subtitle: Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    Text(
+      note.content,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+    ),
+    Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 8,
+        vertical: 3,
+      ),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.primaryContainer,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        categoryName(note.categoryId),
+        style: TextStyle(
+          fontSize: 11,
+          color: Theme.of(context).colorScheme.onPrimaryContainer,
+        ),
+      ),
+    ),
+  ],
+),
+
         onTap: () => openEditor(note),
         trailing: IconButton(
-        icon: Icon(note.favorite ? Icons.star : Icons.star_border),
+        icon: note.favorite ? Icon(Icons.star ,color: Colors.amberAccent) : Icon(Icons.star_border),
         onPressed: () async {
           await DB.instance.toggleFavorite(note);
           loadNotes();
@@ -210,7 +240,7 @@ class _HomeState extends State<Home> {
       ),
       PopupMenuButton<ThemeMode>(
   icon: const Icon(Icons.brightness_6),
-  tooltip: 'Thème',
+  tooltip: 'Theme',
   onSelected: setTheme,
   itemBuilder: (context) => const [
     PopupMenuItem(value: ThemeMode.system, child: Text('system')),
@@ -218,6 +248,7 @@ class _HomeState extends State<Home> {
     PopupMenuItem(value: ThemeMode.dark, child: Text('dark')),
   ],
 ),
+    SizedBox(width: 10),
     ],),
       
       body: Column(
@@ -241,11 +272,18 @@ class _HomeState extends State<Home> {
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
-                Padding(
+                Padding(                  
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: ChoiceChip(
+                    
                     label: const Text('Toutes'),
                     selected: selectedCategoryId == null,
+                    backgroundColor:
+                    Theme.of(context).colorScheme.primaryContainer,
+
+                    selectedColor:
+                    Theme.of(context).colorScheme.primaryContainer,
+
                     onSelected: (_) {
                       selectedCategoryId = null;
                       loadNotes();
@@ -260,6 +298,11 @@ class _HomeState extends State<Home> {
                       child: ChoiceChip(
                         label: Text(c.name),
                         selected: selectedCategoryId == c.id,
+                        backgroundColor:
+                        Theme.of(context).colorScheme.primaryContainer,
+
+                        selectedColor:
+                        Theme.of(context).colorScheme.primaryContainer,
                         onSelected: (_) {
                           selectedCategoryId = c.id;
                           loadNotes();
@@ -270,11 +313,15 @@ class _HomeState extends State<Home> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: ActionChip(
+                    backgroundColor:
+                    Theme.of(context).colorScheme.primaryContainer,
+
                     avatar: const Icon(Icons.add, size: 18),
                     label: const Text('Nouvelle'),
                     onPressed: addCategoryDialog,
                   ),
                 ),
+                SizedBox(width: 16),
               ],
             ),
           ),
@@ -301,6 +348,7 @@ class _HomeState extends State<Home> {
       floatingActionButton: FloatingActionButton(
         onPressed: () => openEditor(),
         child: const Icon(Icons.add),
+        backgroundColor: const Color.fromARGB(255, 83, 34, 168),
       ),
       bottomNavigationBar: NavigationBar(
   selectedIndex: tab,
@@ -312,7 +360,7 @@ class _HomeState extends State<Home> {
   },
   destinations: const [
     NavigationDestination(icon: Icon(Icons.notes), label: 'Notes'),
-    NavigationDestination(icon: Icon(Icons.star), label: 'Favoris'),
+    NavigationDestination(icon: Icon(Icons.star, color: Colors.yellowAccent), label: 'Favoris'),
   ],
 ),
     );
