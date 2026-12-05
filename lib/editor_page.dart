@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'db.dart';
+import 'database/db.dart';
 import 'note.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
@@ -112,7 +112,7 @@ class _EditorPageState extends State<EditorPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color.fromARGB(255, 104, 239, 237),
+      //backgroundColor: const Color.fromARGB(255, 1, 44, 42),
       appBar: AppBar(
         title: Text(widget.note == null ? 'Nouvelle note' : 'Modifier la note'),
         actions: [

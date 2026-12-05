@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'db.dart';
-import 'db_init.dart';
+import 'database/db.dart';
+import 'database/init/db_init.dart';
 import 'editor_page.dart';
 import 'note.dart';
 import 'package:shared_preferences/shared_preferences.dart';
