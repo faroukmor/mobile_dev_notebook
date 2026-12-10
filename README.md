@@ -158,4 +158,15 @@ On first launch, the `categories` and `notes` tables are created and four defaul
 
 ---
 
+---
+
+## 🧪 Testing & analysis
+
+```bash
+flutter analyze
+flutter test
+```
+
+---
+
 Built with ❤️ using [Flutter](https://flutter.dev/).
