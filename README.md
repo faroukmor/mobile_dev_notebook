@@ -123,4 +123,24 @@ flutter format lib/ test/
 
 ---
 
+---
+
+## 🗄️ Database
+
+The app uses a local SQLite database (`notes.db`) with the `sqflite` package.
+Initialization is split by platform:
+- `lib/database/init/db_init_io.dart` — Windows, Linux, macOS
+- `lib/database/init/db_init_web.dart` — Web
+- `lib/database/init/db_init.dart` — exports the correct initializer per platform
+
+`main.dart` calls `initDb()` before `runApp()`, so the database is ready before any screen is shown.
+
+On first launch, the `categories` and `notes` tables are created and four default categories are seeded:
+1. Personnel (Personal)
+2. Études (Studies)
+3. Travail (Work)
+4. Idées (Ideas)
+
+---
+
 Built with ❤️ using [Flutter](https://flutter.dev/).
