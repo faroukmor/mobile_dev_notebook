@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smartnote/settings.dart';
 import 'database/db.dart';
 import 'database/init/db_init.dart';
 import 'editor_page.dart';
@@ -64,6 +65,12 @@ class _HomeState extends State<Home> {
     loadPrefs();
   }
 
+  Future<void> openSettings() async {
+    final result = await Navigator.push<Settings>(
+      context,
+      MaterialPageRoute(builder: (context) => Settings()),
+    );
+  }
   Future<void> loadPrefs() async {
   final prefs = await SharedPreferences.getInstance();
   setState(() {
@@ -109,6 +116,7 @@ class _HomeState extends State<Home> {
       context,
       MaterialPageRoute(builder: (context) => EditorPage(note: note)),
     );
+
 
     if (result != null) {
       await DB.instance.saveNote(result);
@@ -248,6 +256,10 @@ subtitle: Column(
     PopupMenuItem(value: ThemeMode.dark, child: Text('dark')),
   ],
 ),
+  IconButton(
+        icon: Icon(Icons.settings),
+        onPressed: () => openSettings(),
+      ),
     SizedBox(width: 10),
     ],),
       
@@ -272,6 +284,17 @@ subtitle: Column(
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: ActionChip(
+                    backgroundColor:
+                    Theme.of(context).colorScheme.primaryContainer,
+
+                    avatar: const Icon(Icons.add, size: 18),
+                    label: const Text('Nouvelle'),
+                    onPressed: addCategoryDialog,
+                  ),
+                ),
                 Padding(                  
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: ChoiceChip(
@@ -310,17 +333,6 @@ subtitle: Column(
                       ),
                     ),
                   ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: ActionChip(
-                    backgroundColor:
-                    Theme.of(context).colorScheme.primaryContainer,
-
-                    avatar: const Icon(Icons.add, size: 18),
-                    label: const Text('Nouvelle'),
-                    onPressed: addCategoryDialog,
-                  ),
-                ),
                 SizedBox(width: 16),
               ],
             ),

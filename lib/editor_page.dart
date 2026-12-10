@@ -3,6 +3,7 @@ import 'database/db.dart';
 import 'note.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'ai_service.dart';
 
 
 
@@ -21,6 +22,82 @@ class _EditorPageState extends State<EditorPage> {
   int? categoryId;
   bool favorite = false;
   bool loadingQuote = false;
+  bool aiLoading = false;
+
+
+  Future<void> improveWithAI() async {
+    final text = contentController.text.trim();
+    if (text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Écrivez d\'abord du texte')),
+      );
+      return;
+    }
+      if ((await getAiUrl()).isEmpty) {
+      final configured = await showAiSettingsDialog();
+      if (!configured) return;
+    }
+    setState(() {
+      aiLoading = true;
+    });
+
+    try {
+          final result = await askAI(
+        'Rewrite the following text to make it clearer and better written. '
+        'Return only the rewritten text, with no introduction or comments.\n\n'
+        'Text:\n$text',
+      );
+            contentController.text = '$text\n\n--- Improved version ---\n${result.trim()}';
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('IA indisponible (PC allumé ? même Wi-Fi ?)')),
+        );
+      }
+    }
+
+    if (mounted) {
+      setState(() {
+        aiLoading = false;
+      });
+    }
+  }
+
+    Future<bool> showAiSettingsDialog() async {
+    final urlController = TextEditingController(text: await getAiUrl());
+    if (!mounted) return false;
+
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Connexion IA'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: urlController,
+              decoration: const InputDecoration(
+                labelText: 'Adresse du serveur Ollama',
+                hintText: 'http://192.168.1.5:11434',
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text('Modèle utilisé : llama3.2:1b', style: TextStyle(fontSize: 12)),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Enregistrer')),
+        ],
+      ),
+    );
+
+    if (saved == true) {
+      await saveAiUrl(urlController.text);
+      return true;
+    }
+    return false;
+  }
 
   Future<void> addQuote() async {
   setState(() {
@@ -66,12 +143,14 @@ class _EditorPageState extends State<EditorPage> {
     }
     loadCategories();
   }
-  Future<void> loadCategories() async {
-  final result = await DB.instance.getCategories();
-  setState(() {
-    categories = result;
+    Future<void> loadCategories() async {
+    final result = await DB.instance.getCategories();
+    if (!mounted) return;
+    setState(() {
+      categories = result;
     });
   }
+
   void save() {
     final title = titleController.text.trim();
     final content = contentController.text.trim();
@@ -116,17 +195,25 @@ class _EditorPageState extends State<EditorPage> {
       appBar: AppBar(
         title: Text(widget.note == null ? 'Nouvelle note' : 'Modifier la note'),
         actions: [
-          if (widget.note != null)
-            IconButton(
-            icon: favorite ? Icon(Icons.star ,color: Colors.amberAccent) : Icon(Icons.star_border),
+          IconButton(
+            icon: favorite
+                ? const Icon(Icons.star, color: Colors.amberAccent)
+                : const Icon(Icons.star_border),
             onPressed: () {
               setState(() {
                 favorite = !favorite;
               });
             },
           ),
-            IconButton(icon: const Icon(Icons.delete,
-            color:Colors.red), onPressed: deleteNote),
+          IconButton(
+            icon: const Icon(Icons.settings),
+            onPressed: showAiSettingsDialog,
+          ),
+          if (widget.note != null)
+            IconButton(
+              icon: const Icon(Icons.delete, color: Colors.red),
+              onPressed: deleteNote,
+            ),
         ],
         
       ),
@@ -146,18 +233,21 @@ class _EditorPageState extends State<EditorPage> {
       const SizedBox(height: 16),
 
       // Category
-      DropdownButtonFormField<int?>(
-        value: categoryId,
+        DropdownButtonFormField<int?>(
+        value: categories.any((c) => c.id == categoryId) ? categoryId : null,
         decoration: const InputDecoration(
           labelText: 'Catégorie',
           border: OutlineInputBorder(),
         ),
-        items: categories.map((category) {
-          return DropdownMenuItem<int?>(
-            value: category.id,
-            child: Text(category.name),
-          );
-        }).toList(),
+        items: [
+          const DropdownMenuItem<int?>(value: null, child: Text('Aucune')),
+          ...categories.map((category) {
+            return DropdownMenuItem<int?>(
+              value: category.id,
+              child: Text(category.name),
+            );
+          }),
+        ],
         onChanged: (value) {
           setState(() {
             categoryId = value;
@@ -186,52 +276,52 @@ class _EditorPageState extends State<EditorPage> {
       const SizedBox(height: 16),
 
       // Bottom buttons
+            // Bottom buttons
       Row(
         children: [
           Expanded(
-            flex: 2,
             child: OutlinedButton.icon(
               onPressed: loadingQuote ? null : addQuote,
               icon: loadingQuote
                   ? const SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                      ),
+                      child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.format_quote),
               label: const Text('Citation'),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, 55),
-              ),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 55)),
             ),
           ),
-
           const SizedBox(width: 12),
-
           Expanded(
-            flex: 3,
-            child: ElevatedButton(
-              onPressed: save,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color.fromARGB(255, 83, 34, 168),
-                foregroundColor: Colors.white,
-                minimumSize: const Size(0, 55),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: const Text(
-                'Enregistrer',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+            child: OutlinedButton.icon(
+              onPressed: aiLoading ? null : improveWithAI,
+              icon: const Icon(Icons.auto_awesome),
+              label: Text(aiLoading ? '...' : 'IA'),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 55)),
             ),
           ),
         ],
+      ),
+      const SizedBox(height: 12),
+      SizedBox(
+        width: double.infinity,
+        child: ElevatedButton(
+          onPressed: save,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color.fromARGB(255, 83, 34, 168),
+            foregroundColor: Colors.white,
+            minimumSize: const Size(0, 55),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          child: const Text(
+            'Enregistrer',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+        ),
       ),
     ],
   ),
