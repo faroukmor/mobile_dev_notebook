@@ -143,4 +143,19 @@ On first launch, the `categories` and `notes` tables are created and four defaul
 
 ---
 
+---
+
+## ▶️ Usage
+
+- Tap **+** to create a new note
+- Tap a note to edit it; tap ⭐ to favorite or 🗑️ to delete
+- Search by title in the top search bar
+- Filter by category chips (Toutes, Personnel, Études, Travail, Idées)
+- Switch to the **Favorites** tab in the bottom navigation to see favorite notes
+- Tap the grid/list icon to change the view
+- Change the theme from the theme menu in the top bar (system / light / dark)
+- Add a random quote to a note using the **Citation** button on the editor screen
+
+---
+
 Built with ❤️ using [Flutter](https://flutter.dev/).
