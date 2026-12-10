@@ -92,4 +92,35 @@ import 'note.dart';
 
 ---
 
+---
+
+## 🚀 Commands to run
+
+```bash
+# 1. Clone the project
+git clone https://github.com/faroukmor/mobile_dev_notebook.git
+cd mobile_dev_notebook
+
+# 2. Install dependencies
+flutter pub get
+
+# 3. Run the app
+flutter run
+
+# 4. Run on a specific platform
+flutter run -d android
+flutter run -d ios
+flutter run -d windows
+flutter run -d linux
+flutter run -d macos
+flutter run -d web-server --web-port=8080
+
+# 5. Analyze, test, and format
+flutter analyze
+flutter test
+flutter format lib/ test/
+```
+
+---
+
 Built with ❤️ using [Flutter](https://flutter.dev/).
