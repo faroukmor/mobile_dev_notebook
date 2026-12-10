@@ -66,4 +66,30 @@ Main packages used:
 
 ---
 
+---
+
+## 📦 Imports used in the source
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:path/path.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common/sqflite.dart' show databaseFactory;
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart'
+    show databaseFactoryFfiWeb;
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+
+import 'database/db.dart';
+import 'database/init/db_init.dart';
+import 'theme_settings.dart';
+import 'editor_page.dart';
+import 'note.dart';
+```
+
+---
+
 Built with ❤️ using [Flutter](https://flutter.dev/).
