@@ -43,4 +43,27 @@ Add your app screenshots below:
 
 ---
 
+---
+
+## 📦 Dependencies
+
+SDK requirements:
+- **Dart SDK**: `>=3.13.5 <4.0.0`
+- **Flutter SDK**: `>=3.44.0`
+
+### Install all libraries with one command (PowerShell)
+
+```powershell
+flutter pub add sqflite sqflite_common sqflite_common_ffi sqflite_common_ffi_web path shared_preferences http
+```
+
+Main packages used:
+- `sqflite` — SQLite database
+- `sqflite_common`, `sqflite_common_ffi`, `sqflite_common_ffi_web` — SQLite for desktop/web
+- `path` — file paths
+- `shared_preferences` — save app preferences locally
+- `http` — HTTP client for fetching random quotes
+
+---
+
 Built with ❤️ using [Flutter](https://flutter.dev/).
