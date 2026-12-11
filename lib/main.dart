@@ -66,7 +66,7 @@ class _HomeState extends State<Home> {
   }
 
   Future<void> openSettings() async {
-    final result = await Navigator.push<Settings>(
+    await Navigator.push<Settings>(
       context,
       MaterialPageRoute(builder: (context) => Settings()),
     );
