@@ -17,8 +17,6 @@ Add your app screenshots below:
 |-------------|---------------|
 | ![Home](screenshots/home.jpg) | ![Editor](screenshots/editor.jpg) |
 
-> Replace `screenshots/home.png` and `screenshots/editor.png` with your actual image files.
-
 ---
 
 ---
