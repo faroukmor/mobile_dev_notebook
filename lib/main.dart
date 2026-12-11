@@ -56,6 +56,8 @@ class _HomeState extends State<Home> {
   int? selectedCategoryId;
   int tab = 0;
   bool isGrid = false;
+  String selectedDateFilter = 'all';
+
 
   @override
   void initState() {
@@ -99,10 +101,83 @@ class _HomeState extends State<Home> {
       categoryId: selectedCategoryId,
       onlyFavorites: tab == 1,
     );
-    setState(() {
-      notes = result;
-    });
+    final filteredNotes = filterNotesByDate(result);
+
+setState(() {
+  notes = filteredNotes;
+});
   }
+  DateTime subtractMonths(DateTime date, int months) {
+  final targetMonth = DateTime(date.year, date.month - months, 1);
+
+  final lastDay = DateUtils.getDaysInMonth(
+    targetMonth.year,
+    targetMonth.month,
+  );
+
+  final day = date.day > lastDay ? lastDay : date.day;
+
+  return DateTime(targetMonth.year, targetMonth.month, day);
+}
+
+List<Note> filterNotesByDate(List<Note> allNotes) {
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+
+  final yesterday = today.subtract(const Duration(days: 1));
+
+  final sevenDaysAgo = today.subtract(const Duration(days: 6));
+  final thirtyDaysAgo = today.subtract(const Duration(days: 29));
+
+  final threeMonthsAgo = subtractMonths(today, 3);
+  final sixMonthsAgo = subtractMonths(today, 6);
+  final oneYearAgo = subtractMonths(today, 12);
+
+  return allNotes.where((note) {
+    final createdAt = DateTime.parse(note.createdAt).toLocal();
+
+    final noteDate = DateTime(
+      createdAt.year,
+      createdAt.month,
+      createdAt.day,
+    );
+
+    switch (selectedDateFilter) {
+      case 'today':
+        return noteDate.isAtSameMomentAs(today);
+
+      case 'yesterday':
+        return noteDate.isAtSameMomentAs(yesterday);
+
+      case '7_days':
+        return !noteDate.isBefore(sevenDaysAgo) &&
+            !noteDate.isAfter(today);
+
+      case '30_days':
+        return !noteDate.isBefore(thirtyDaysAgo) &&
+            !noteDate.isAfter(today);
+
+      case '3_months':
+        return !noteDate.isBefore(threeMonthsAgo) &&
+            !noteDate.isAfter(today);
+
+      case '6_months':
+        return !noteDate.isBefore(sixMonthsAgo) &&
+            !noteDate.isAfter(today);
+
+      case '1_year':
+        return !noteDate.isBefore(oneYearAgo) &&
+            !noteDate.isAfter(today);
+
+      case 'older':
+        return noteDate.isBefore(oneYearAgo);
+
+      default:
+        return true;
+    }
+  }).toList();
+}
+
 
   String categoryName(int? id) {
     for (final c in categories) {
@@ -124,7 +199,34 @@ class _HomeState extends State<Home> {
     loadNotes();
   }
 
+String formatNoteDate(DateTime date) {
+  const months = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December'
+  ];
+
+  return '${months[date.month - 1]} ${date.day}, ${date.year}';
+}
+
+String formatNoteTime(DateTime date) {
+  final hour = date.hour.toString().padLeft(2, '0');
+  final minute = date.minute.toString().padLeft(2, '0');
+
+  return '$hour:$minute';
+}
+
   Widget buildNoteCard(Note note) {
+    final createdAt = DateTime.parse(note.createdAt).toLocal();
     return Card(
       child: ListTile(
         title: Text(note.title,
@@ -142,6 +244,27 @@ subtitle: Column(
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
     ),
+    const SizedBox(height: 6),
+
+Row(
+  children: [
+    const Icon(Icons.calendar_today, size: 13),
+    const SizedBox(width: 4),
+    Text(
+      formatNoteDate(createdAt),
+      style: const TextStyle(fontSize: 11),
+    ),
+    const SizedBox(width: 10),
+    const Icon(Icons.access_time, size: 13),
+    const SizedBox(width: 4),
+    Text(
+      formatNoteTime(createdAt),
+      style: const TextStyle(fontSize: 11),
+    ),
+  ],
+),
+
+const SizedBox(height: 6),
     Container(
       padding: const EdgeInsets.symmetric(
         horizontal: 8,
@@ -279,7 +402,71 @@ subtitle: Column(
               },
             ),
           ),
-          SizedBox(
+Padding(
+  padding: const EdgeInsets.symmetric(horizontal: 12),
+  child: Row(
+    children: [
+      const Icon(Icons.date_range),
+      const SizedBox(width: 8),
+      const Text('Date:'),
+      const Spacer(),
+
+      DropdownButton<String>(
+        value: selectedDateFilter,
+
+        items: const [
+          DropdownMenuItem(
+            value: 'all',
+            child: Text('Toutes les dates'),
+          ),
+          DropdownMenuItem(
+            value: 'today',
+            child: Text("Aujourd'hui"),
+          ),
+          DropdownMenuItem(
+            value: 'yesterday',
+            child: Text('Hier'),
+          ),
+          DropdownMenuItem(
+            value: '7_days',
+            child: Text('7 derniers jours'),
+          ),
+          DropdownMenuItem(
+            value: '30_days',
+            child: Text('30 derniers jours'),
+          ),
+          DropdownMenuItem(
+            value: '3_months',
+            child: Text('3 derniers mois'),
+          ),
+          DropdownMenuItem(
+            value: '6_months',
+            child: Text('6 derniers mois'),
+          ),
+          DropdownMenuItem(
+            value: '1_year',
+            child: Text('Dernière année'),
+          ),
+          DropdownMenuItem(
+            value: 'older',
+            child: Text('Plus anciennes'),
+          ),
+        ],
+
+        onChanged: (value) {
+          if (value == null) return;
+
+          setState(() {
+            selectedDateFilter = value;
+          });
+
+          loadNotes();
+        },
+      ),
+    ],
+  ),
+),
+             SizedBox(
             height: 50,
             child: ListView(
               scrollDirection: Axis.horizontal,
