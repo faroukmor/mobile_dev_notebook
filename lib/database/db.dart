@@ -1,6 +1,7 @@
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
-import '../note.dart';
+import 'package:smartnote/models/category.dart';
+import 'package:smartnote/models/note.dart';
 
 class DB {
   static final DB instance = DB._();
