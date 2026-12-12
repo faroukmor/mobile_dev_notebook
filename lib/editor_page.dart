@@ -4,6 +4,7 @@ import 'note.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'ai_service.dart';
+import 'app_settings.dart';
 
 
 
@@ -29,7 +30,7 @@ class _EditorPageState extends State<EditorPage> {
     final text = contentController.text.trim();
     if (text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Écrivez d\'abord du texte')),
+        SnackBar(content: Text(t(context, 'writeFirst'))),
       );
       return;
     }
@@ -51,7 +52,7 @@ class _EditorPageState extends State<EditorPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('IA indisponible (PC allumé ? même Wi-Fi ?)')),
+          SnackBar(content: Text(t(context, 'aiUnavailable'))),
         );
       }
     }
@@ -70,24 +71,24 @@ class _EditorPageState extends State<EditorPage> {
     final saved = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Connexion IA'),
+        title: Text(t(context, 'aiConnection')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: urlController,
-              decoration: const InputDecoration(
-                labelText: 'Adresse du serveur Ollama',
+              decoration: InputDecoration(
+                labelText: t(context, 'ollamaAddress'),
                 hintText: 'http://192.168.1.5:11434',
               ),
             ),
             const SizedBox(height: 8),
-            const Text('Modèle utilisé : llama3.2:1b', style: TextStyle(fontSize: 12)),
+            Text('${t(context, 'modelUsed')}: llama3.2:1b', style: const TextStyle(fontSize: 12)),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Enregistrer')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t(context, 'cancel'))),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(t(context, 'save'))),
         ],
       ),
     );
@@ -118,7 +119,7 @@ class _EditorPageState extends State<EditorPage> {
   } catch (e) {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Impossible de récupérer une citation')),
+        SnackBar(content: Text(t(context, 'quoteError'))),
       );
     }
   }
@@ -157,7 +158,7 @@ class _EditorPageState extends State<EditorPage> {
 
     if (title.isEmpty || content.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Le titre et le contenu sont obligatoires')),
+        SnackBar(content: Text(t(context, 'required'))),
       );
       return;
     }
@@ -174,10 +175,10 @@ class _EditorPageState extends State<EditorPage> {
     final sure = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Supprimer cette note ?'),
+        title: Text(t(context, 'deleteNoteQ')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Supprimer')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t(context, 'cancel'))),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(t(context, 'delete'))),
         ],
       ),
     );
@@ -190,10 +191,10 @@ class _EditorPageState extends State<EditorPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AppBackground(child: Scaffold(
       //backgroundColor: const Color.fromARGB(255, 1, 44, 42),
       appBar: AppBar(
-        title: Text(widget.note == null ? 'Nouvelle note' : 'Modifier la note'),
+        title: Text(widget.note == null ? t(context, 'newNote') : t(context, 'editNote')),
         actions: [
           IconButton(
             icon: favorite
@@ -224,8 +225,8 @@ class _EditorPageState extends State<EditorPage> {
       // Title
       TextField(
         controller: titleController,
-        decoration: const InputDecoration(
-          labelText: 'Titre',
+        decoration: InputDecoration(
+          labelText: t(context, 'title'),
           border: OutlineInputBorder(),
         ),
       ),
@@ -235,12 +236,12 @@ class _EditorPageState extends State<EditorPage> {
       // Category
         DropdownButtonFormField<int?>(
         value: categories.any((c) => c.id == categoryId) ? categoryId : null,
-        decoration: const InputDecoration(
-          labelText: 'Catégorie',
+        decoration: InputDecoration(
+          labelText: t(context, 'category'),
           border: OutlineInputBorder(),
         ),
         items: [
-          const DropdownMenuItem<int?>(value: null, child: Text('Aucune')),
+          DropdownMenuItem<int?>(value: null, child: Text(t(context, 'none'))),
           ...categories.map((category) {
             return DropdownMenuItem<int?>(
               value: category.id,
@@ -265,8 +266,8 @@ class _EditorPageState extends State<EditorPage> {
           maxLines: null,
           minLines: null,
           textAlignVertical: TextAlignVertical.top,
-          decoration: const InputDecoration(
-            labelText: 'Contenu',
+          decoration: InputDecoration(
+            labelText: t(context, 'content'),
             alignLabelWithHint: true,
             border: OutlineInputBorder(),
           ),
@@ -289,7 +290,7 @@ class _EditorPageState extends State<EditorPage> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.format_quote),
-              label: const Text('Citation'),
+              label: Text(t(context, 'quote')),
               style: OutlinedButton.styleFrom(minimumSize: const Size(0, 55)),
             ),
           ),
@@ -298,7 +299,7 @@ class _EditorPageState extends State<EditorPage> {
             child: OutlinedButton.icon(
               onPressed: aiLoading ? null : improveWithAI,
               icon: const Icon(Icons.auto_awesome),
-              label: Text(aiLoading ? '...' : 'IA'),
+              label: Text(aiLoading ? '...' : 'AI'),
               style: OutlinedButton.styleFrom(minimumSize: const Size(0, 55)),
             ),
           ),
@@ -310,22 +311,22 @@ class _EditorPageState extends State<EditorPage> {
         child: ElevatedButton(
           onPressed: save,
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color.fromARGB(255, 83, 34, 168),
-            foregroundColor: Colors.white,
+            backgroundColor: Theme.of(context).colorScheme.primary,
+            foregroundColor: Theme.of(context).colorScheme.onPrimary,
             minimumSize: const Size(0, 55),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
           ),
-          child: const Text(
-            'Enregistrer',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          child: Text(
+            t(context, 'save'),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
         ),
       ),
     ],
   ),
 ),
-    );
+    ));
   }
 }
