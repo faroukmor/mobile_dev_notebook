@@ -23,7 +23,7 @@ Future<void> saveAiUrl(String url) async {
 
 Future<String> askAI(String prompt) async {
   final url = await getAiUrl();
-  if (url.isEmpty) throw Exception('Aucune adresse configurée');
+  if (url.isEmpty) throw Exception('No address configured');
 
   final response = await http
       .post(
@@ -34,7 +34,7 @@ Future<String> askAI(String prompt) async {
       .timeout(const Duration(seconds: 120));
 
   if (response.statusCode != 200) {
-    throw Exception('Erreur ${response.statusCode}');
+    throw Exception('Error ${response.statusCode}');
   }
   final data = jsonDecode(utf8.decode(response.bodyBytes));
   return data['response'] as String;
