@@ -204,22 +204,40 @@ List<Note> filterNotesByDate(List<Note> allNotes) {
   }
 
 String formatNoteDate(DateTime date) {
-  const months = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December'
-  ];
+  final lang =
+      context.dependOnInheritedWidgetOfExactType<LangScope>()?.lang ?? 'en';
 
-  return '${months[date.month - 1]} ${date.day}, ${date.year}';
+  final months = lang == 'ar'
+      ? [
+          'يناير',
+          'فبراير',
+          'مارس',
+          'أبريل',
+          'مايو',
+          'يونيو',
+          'يوليو',
+          'أغسطس',
+          'سبتمبر',
+          'أكتوبر',
+          'نوفمبر',
+          'ديسمبر'
+        ]
+      : [
+          'January',
+          'February',
+          'March',
+          'April',
+          'May',
+          'June',
+          'July',
+          'August',
+          'September',
+          'October',
+          'November',
+          'December'
+        ];
+
+  return '${date.day} ${months[date.month - 1]} ${date.year}';
 }
 
 String formatNoteTime(DateTime date) {
@@ -400,62 +418,83 @@ Padding(
   padding: const EdgeInsets.symmetric(horizontal: 12),
   child: Row(
     children: [
-      const Icon(Icons.date_range),
-      const SizedBox(width: 8),
-      Text(t(context, 'date')),
-      const Spacer(),
-
-      DropdownButton<String>(
-        value: selectedDateFilter,
-
-        items: [
-          DropdownMenuItem(
-            value: 'all',
-            child: Text(t(context, 'allDates')),
-          ),
-          DropdownMenuItem(
-            value: 'today',
-            child: Text(t(context, 'today')),
-          ),
-          DropdownMenuItem(
-            value: 'yesterday',
-            child: Text(t(context, 'yesterday')),
-          ),
-          DropdownMenuItem(
-            value: '7_days',
-            child: Text(t(context, 'last7')),
-          ),
-          DropdownMenuItem(
-            value: '30_days',
-            child: Text(t(context, 'last30')),
-          ),
-          DropdownMenuItem(
-            value: '3_months',
-            child: Text(t(context, 'last3m')),
-          ),
-          DropdownMenuItem(
-            value: '6_months',
-            child: Text(t(context, 'last6m')),
-          ),
-          DropdownMenuItem(
-            value: '1_year',
-            child: Text(t(context, 'lastYear')),
-          ),
-          DropdownMenuItem(
-            value: 'older',
-            child: Text(t(context, 'older')),
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.date_range, size: 18),
+          const SizedBox(width: 6),
+          Text(
+            formatNoteDate(DateTime.now()),
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              color: Theme.of(context).colorScheme.onPrimaryContainer,
+            ),
           ),
         ],
+      ),
+      const Spacer(),
+      SizedBox(
+        width: 100,
+        child: DropdownButton<String>(
+          isDense: true,
+          alignment: Alignment.centerRight,
+          value: selectedDateFilter,
+          style: TextStyle(
+            fontSize: 12,
+            color: Theme.of(context).colorScheme.onPrimaryContainer,
+          ),
+          iconSize: 16,
+          underline: const SizedBox(),
+          items: [
+            DropdownMenuItem(
+              value: 'all',
+              child: Text(t(context, 'allDates'), overflow: TextOverflow.ellipsis),
+            ),
+            DropdownMenuItem(
+              value: 'today',
+              child: Text(t(context, 'today'), overflow: TextOverflow.ellipsis),
+            ),
+            DropdownMenuItem(
+              value: 'yesterday',
+              child: Text(t(context, 'yesterday'), overflow: TextOverflow.ellipsis),
+            ),
+            DropdownMenuItem(
+              value: '7_days',
+              child: Text(t(context, 'last7'), overflow: TextOverflow.ellipsis),
+            ),
+            DropdownMenuItem(
+              value: '30_days',
+              child: Text(t(context, 'last30'), overflow: TextOverflow.ellipsis),
+            ),
+            DropdownMenuItem(
+              value: '3_months',
+              child: Text(t(context, 'last3m'), overflow: TextOverflow.ellipsis),
+            ),
+            DropdownMenuItem(
+              value: '6_months',
+              child: Text(t(context, 'last6m'), overflow: TextOverflow.ellipsis),
+            ),
+            DropdownMenuItem(
+              value: '1_year',
+              child: Text(t(context, 'lastYear'), overflow: TextOverflow.ellipsis),
+            ),
+            DropdownMenuItem(
+              value: 'older',
+              child: Text(t(context, 'older'), overflow: TextOverflow.ellipsis),
+            ),
+          ],
 
-        onChanged: (value) {
-          if (value == null) return;
+          onChanged: (value) {
+            if (value == null) return;
 
-          setState(() {
-            selectedDateFilter = value;
-          });
+            setState(() {
+              selectedDateFilter = value;
+            });
 
-          loadNotes();
-        },
+            loadNotes();
+          },
+        ),
       ),
     ],
   ),
@@ -465,6 +504,7 @@ Padding(
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
+                SizedBox(width: 10),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: ActionChip(

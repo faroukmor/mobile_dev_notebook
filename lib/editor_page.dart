@@ -207,7 +207,7 @@ class _EditorPageState extends State<EditorPage> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.settings),
+            icon: const Icon(Icons.link),
             onPressed: showAiSettingsDialog,
           ),
           if (widget.note != null)
@@ -235,6 +235,7 @@ class _EditorPageState extends State<EditorPage> {
 
       // Category
         DropdownButtonFormField<int?>(
+        // ignore: deprecated_member_use
         value: categories.any((c) => c.id == categoryId) ? categoryId : null,
         decoration: InputDecoration(
           labelText: t(context, 'category'),
