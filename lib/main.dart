@@ -5,12 +5,12 @@ import 'database/init/db_init.dart';
 import 'editor_page.dart';
 import 'note.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'theme_settings.dart';
+import 'app_settings.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initDb();
-  await loadTheme();
+  await loadSettings();
   runApp(const MyApp());
 }
 
@@ -19,22 +19,26 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<ThemeMode>(
-      valueListenable: themeNotifier,
-      builder: (context, mode, _) {
+    return AnimatedBuilder(
+      animation: Listenable.merge(
+          [localeNotifier, themeIdNotifier, followSystemNotifier]),
+      builder: (context, _) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme: ThemeData(
-            colorSchemeSeed: Colors.indigo,
-            brightness: Brightness.light,
-            useMaterial3: true,
-          ),
-          darkTheme: ThemeData(
-            colorSchemeSeed: Colors.indigo,
-            brightness: Brightness.dark,
-            useMaterial3: true,
-          ),
-          themeMode: mode,
+          // language + left/right direction for the whole app
+          builder: (context, child) {
+            final lang = localeNotifier.value.languageCode;
+            return LangScope(
+              lang: lang,
+              child: Directionality(
+                textDirection: lang == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+                child: child!,
+              ),
+            );
+          },
+          theme: buildTheme(activeTheme(false), Brightness.light),
+          darkTheme: buildTheme(activeTheme(true), Brightness.dark),
+          themeMode: appThemeMode(),
           home: const Home(),
         );
       },
@@ -183,7 +187,7 @@ List<Note> filterNotesByDate(List<Note> allNotes) {
     for (final c in categories) {
       if (c.id == id) return c.name;
     }
-    return 'Aucune';
+    return t(context, 'none');
   }
 
   Future<void> openEditor([Note? note]) async {
@@ -303,20 +307,20 @@ const SizedBox(height: 6),
     final name = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Nouvelle catégorie'),
+        title: Text(t(context, 'newCategory')),
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(hintText: 'Nom de la catégorie'),
+          decoration: InputDecoration(hintText: t(context, 'categoryName')),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Annuler'),
+            child: Text(t(context, 'cancel')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: const Text('Ajouter'),
+            child: Text(t(context, 'add')),
           ),
         ],
       ),
@@ -327,7 +331,7 @@ const SizedBox(height: 6),
     final ok = await DB.instance.addCategory(name);
     if (!ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Cette catégorie existe déjà')),
+        SnackBar(content: Text(t(context, 'categoryExists'))),
       );
     }
     loadCategories();
@@ -337,16 +341,16 @@ const SizedBox(height: 6),
     final sure = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Supprimer "${c.name}" ?'),
-        content: const Text('Les notes de cette catégorie resteront, sans catégorie.'),
+        title: Text('${t(context, 'delete')} "${c.name}"?'),
+        content: Text(t(context, 'deleteCategoryNote')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Annuler'),
+            child: Text(t(context, 'cancel')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Supprimer'),
+            child: Text(t(context, 'delete')),
           ),
         ],
       ),
@@ -362,23 +366,13 @@ const SizedBox(height: 6),
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(tab == 0 ? 'Mes notes' : 'Favoris'),
+    return AppBackground(child: Scaffold(
+      appBar: AppBar(title: Text(tab == 0 ? t(context, 'myNotes') : t(context, 'favorites')),
       actions: [
       IconButton(
         icon: Icon(isGrid ? Icons.view_list : Icons.grid_view),
         onPressed: toggleGrid,
       ),
-      PopupMenuButton<ThemeMode>(
-  icon: const Icon(Icons.brightness_6),
-  tooltip: 'Theme',
-  onSelected: setTheme,
-  itemBuilder: (context) => const [
-    PopupMenuItem(value: ThemeMode.system, child: Text('system')),
-    PopupMenuItem(value: ThemeMode.light, child: Text('light')),
-    PopupMenuItem(value: ThemeMode.dark, child: Text('dark')),
-  ],
-),
   IconButton(
         icon: Icon(Icons.settings),
         onPressed: () => openSettings(),
@@ -391,10 +385,10 @@ const SizedBox(height: 6),
           Padding(
             padding: const EdgeInsets.all(12),
             child: TextField(
-              decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.search),
-                hintText: 'Rechercher par titre',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                hintText: t(context, 'searchHint'),
+                border: const OutlineInputBorder(),
               ),
               onChanged: (value) {
                 searchText = value.trim();
@@ -408,48 +402,48 @@ Padding(
     children: [
       const Icon(Icons.date_range),
       const SizedBox(width: 8),
-      const Text('Date:'),
+      Text(t(context, 'date')),
       const Spacer(),
 
       DropdownButton<String>(
         value: selectedDateFilter,
 
-        items: const [
+        items: [
           DropdownMenuItem(
             value: 'all',
-            child: Text('Toutes les dates'),
+            child: Text(t(context, 'allDates')),
           ),
           DropdownMenuItem(
             value: 'today',
-            child: Text("Aujourd'hui"),
+            child: Text(t(context, 'today')),
           ),
           DropdownMenuItem(
             value: 'yesterday',
-            child: Text('Hier'),
+            child: Text(t(context, 'yesterday')),
           ),
           DropdownMenuItem(
             value: '7_days',
-            child: Text('7 derniers jours'),
+            child: Text(t(context, 'last7')),
           ),
           DropdownMenuItem(
             value: '30_days',
-            child: Text('30 derniers jours'),
+            child: Text(t(context, 'last30')),
           ),
           DropdownMenuItem(
             value: '3_months',
-            child: Text('3 derniers mois'),
+            child: Text(t(context, 'last3m')),
           ),
           DropdownMenuItem(
             value: '6_months',
-            child: Text('6 derniers mois'),
+            child: Text(t(context, 'last6m')),
           ),
           DropdownMenuItem(
             value: '1_year',
-            child: Text('Dernière année'),
+            child: Text(t(context, 'lastYear')),
           ),
           DropdownMenuItem(
             value: 'older',
-            child: Text('Plus anciennes'),
+            child: Text(t(context, 'older')),
           ),
         ],
 
@@ -478,7 +472,7 @@ Padding(
                     Theme.of(context).colorScheme.primaryContainer,
 
                     avatar: const Icon(Icons.add, size: 18),
-                    label: const Text('Nouvelle'),
+                    label: Text(t(context, 'newLabel')),
                     onPressed: addCategoryDialog,
                   ),
                 ),
@@ -486,7 +480,7 @@ Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: ChoiceChip(
                     
-                    label: const Text('Toutes'),
+                    label: Text(t(context, 'all')),
                     selected: selectedCategoryId == null,
                     backgroundColor:
                     Theme.of(context).colorScheme.primaryContainer,
@@ -526,7 +520,7 @@ Padding(
           ),
           Expanded(
             child: notes.isEmpty
-                ? const Center(child: Text('Aucune note'))
+                ? Center(child: Text(t(context, 'noNotes')))
                 : isGrid
     ? GridView.builder(
         padding: const EdgeInsets.all(8),
@@ -547,7 +541,8 @@ Padding(
       floatingActionButton: FloatingActionButton(
         onPressed: () => openEditor(),
         child: const Icon(Icons.add),
-        backgroundColor: const Color.fromARGB(255, 83, 34, 168),
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        foregroundColor: Theme.of(context).colorScheme.onPrimary,
       ),
       bottomNavigationBar: NavigationBar(
   selectedIndex: tab,
@@ -557,11 +552,11 @@ Padding(
     });
     loadNotes();
   },
-  destinations: const [
-    NavigationDestination(icon: Icon(Icons.notes), label: 'Notes'),
-    NavigationDestination(icon: Icon(Icons.star, color: Colors.yellowAccent), label: 'Favoris'),
+  destinations: [
+    NavigationDestination(icon: const Icon(Icons.notes), label: t(context, 'notes')),
+    NavigationDestination(icon: const Icon(Icons.star, color: Colors.yellowAccent), label: t(context, 'favorites')),
   ],
 ),
-    );
+    ));
   }
 }
