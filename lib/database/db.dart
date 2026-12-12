@@ -15,7 +15,7 @@ class DB {
 
     return openDatabase(
       path,
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE categories(
@@ -33,8 +33,23 @@ class DB {
             created_at TEXT NOT NULL
           )
         ''');
-        for (final name in ['Personnel', 'Études', 'Travail', 'Idées']) {
+        for (final name in ['Personal', 'Studies', 'Work', 'Ideas']) {
           await db.insert('categories', {'name': name});
+        }
+      },
+      // old French category names -> English (for databases already created)
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          const renames = {
+            'Personnel': 'Personal',
+            'Études': 'Studies',
+            'Travail': 'Work',
+            'Idées': 'Ideas',
+          };
+          for (final e in renames.entries) {
+            await db.update('categories', {'name': e.value},
+                where: 'name = ?', whereArgs: [e.key]);
+          }
         }
       },
     );
