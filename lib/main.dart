@@ -407,8 +407,9 @@ const SizedBox(height: 6),
     ],
       ),
       drawer: Drawer(
-        child: SizedBox(
-          width: 200,
+        child: Container(
+          width: 160,
+          color: Theme.of(context).colorScheme.surface,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
