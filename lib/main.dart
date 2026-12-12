@@ -54,6 +54,7 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
+  final scaffoldKey = GlobalKey<ScaffoldState>();
   List<Note> notes = [];
   List<Category> categories = [];
   String searchText = '';
@@ -385,8 +386,15 @@ const SizedBox(height: 6),
   @override
   Widget build(BuildContext context) {
     return AppBackground(child: Scaffold(
-      appBar: AppBar(title: Text(tab == 0 ? t(context, 'myNotes') : t(context, 'favorites')),
-      actions: [
+      key: scaffoldKey,
+      appBar: AppBar(
+        leading: IconButton(
+          icon: Icon(Icons.menu, color: Theme.of(context).colorScheme.onPrimaryContainer),
+          onPressed: () => scaffoldKey.currentState!.openDrawer(),
+        ),
+        title: Text(tab == 0 ? t(context, 'myNotes') : t(context, 'favorites'),
+          style: TextStyle(color: Theme.of(context).colorScheme.onPrimaryContainer)),
+        actions: [
       IconButton(
         icon: Icon(isGrid ? Icons.view_list : Icons.grid_view),
         onPressed: toggleGrid,
@@ -396,8 +404,78 @@ const SizedBox(height: 6),
         onPressed: () => openSettings(),
       ),
     SizedBox(width: 10),
-    ],),
-      
+    ],
+      ),
+      drawer: Drawer(
+        child: SizedBox(
+          width: 200,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                color: Theme.of(context).colorScheme.primaryContainer,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  t(context, 'categories'),
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.onPrimaryContainer,
+                  ),
+                ),
+              ),
+              ListTile(
+                leading: Icon(Icons.view_list,
+                    color: Theme.of(context).colorScheme.onPrimaryContainer),
+                title: Text(t(context, 'all'),
+                    style: TextStyle(
+                        color: Theme.of(context).colorScheme.onPrimaryContainer)),
+                selected: selectedCategoryId == null,
+                tileColor: selectedCategoryId == null
+                    ? Theme.of(context).colorScheme.primaryContainer.withAlpha(50)
+                    : null,
+                onTap: () {
+                  setState(() {
+                    selectedCategoryId = null;
+                  });
+                  loadNotes();
+                  Navigator.pop(context);
+                },
+              ),
+              for (final c in categories)
+                ListTile(
+                  title: Text(c.name,
+                      style: TextStyle(
+                          color: Theme.of(context).colorScheme.onPrimaryContainer)),
+                  selected: selectedCategoryId == c.id,
+                  tileColor: selectedCategoryId == c.id
+                      ? Theme.of(context).colorScheme.primaryContainer.withAlpha(50)
+                      : null,
+                  onTap: () {
+                    setState(() {
+                      selectedCategoryId = c.id;
+                    });
+                    loadNotes();
+                    Navigator.pop(context);
+                  },
+                ),
+              const Divider(),
+              ListTile(
+                leading: Icon(Icons.add,
+                    color: Theme.of(context).colorScheme.onPrimaryContainer),
+                title: Text(t(context, 'newCategory'),
+                    style: TextStyle(
+                        color: Theme.of(context).colorScheme.onPrimaryContainer)),
+                onTap: () {
+                  Navigator.pop(context);
+                  addCategoryDialog();
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
       body: Column(
         children: [
           Padding(
@@ -499,65 +577,6 @@ Padding(
     ],
   ),
 ),
-             SizedBox(
-            height: 50,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: [
-                SizedBox(width: 10),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: ActionChip(
-                    backgroundColor:
-                    Theme.of(context).colorScheme.primaryContainer,
-
-                    avatar: const Icon(Icons.add, size: 18),
-                    label: Text(t(context, 'newLabel')),
-                    onPressed: addCategoryDialog,
-                  ),
-                ),
-                Padding(                  
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: ChoiceChip(
-                    
-                    label: Text(t(context, 'all')),
-                    selected: selectedCategoryId == null,
-                    backgroundColor:
-                    Theme.of(context).colorScheme.primaryContainer,
-
-                    selectedColor:
-                    Theme.of(context).colorScheme.primaryContainer,
-
-                    onSelected: (_) {
-                      selectedCategoryId = null;
-                      loadNotes();
-                    },
-                  ),
-                ),
-                  for (final c in categories)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: GestureDetector(
-                      onLongPress: () => deleteCategoryDialog(c),
-                      child: ChoiceChip(
-                        label: Text(c.name),
-                        selected: selectedCategoryId == c.id,
-                        backgroundColor:
-                        Theme.of(context).colorScheme.primaryContainer,
-
-                        selectedColor:
-                        Theme.of(context).colorScheme.primaryContainer,
-                        onSelected: (_) {
-                          selectedCategoryId = c.id;
-                          loadNotes();
-                        },
-                      ),
-                    ),
-                  ),
-                SizedBox(width: 16),
-              ],
-            ),
-          ),
           Expanded(
             child: notes.isEmpty
                 ? Center(child: Text(t(context, 'noNotes')))
